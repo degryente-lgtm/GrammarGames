@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Comparison Game - Final Fix</title>
+    <style>
+        body { font-family: sans-serif; background: #2c3e50; color: white; text-align: center; padding-top: 50px; }
+        #container { background: white; color: #333; margin: 0 auto; width: 400px; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        #question { font-size: 1.3rem; margin: 20px 0; min-height: 50px; border: 1px solid #ddd; padding: 10px; border-radius: 10px; }
+        input { width: 80%; padding: 12px; font-size: 1.1rem; border: 2px solid #ccc; border-radius: 5px; }
+        #stats { font-weight: bold; margin-bottom: 10px; color: #7f8c8d; }
+        #timer { font-size: 2rem; color: #e74c3c; font-weight: bold; }
+        #start-btn { padding: 15px 30px; font-size: 1.5rem; background: #27ae60; color: white; border: none; border-radius: 10px; cursor: pointer; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="container">
+        <div id="menu">
+            <h1>Grammar Game</h1>
+            <p>Degrees of Comparison</p>
+            <button id="start-btn" onclick="begin()">START GAME</button>
+        </div>
+
+        <div id="game" class="hidden">
+            <div id="stats">Score: <span id="s">0</span> | Lives: <span id="l">3</span></div>
+            <div id="timer">30</div>
+            <div id="question"></div>
+            <input type="text" id="box" placeholder="Type here..." autocomplete="off">
+            <p style="font-size: 0.8rem; color: #999;">Press Enter to Answer</p>
+        </div>
+    </div>
+
+    <p id="debug" style="color: #27ae60; margin-top: 20px;">System Ready ✅</p>
+
+<script>
+    // Simplified Question List
+    var data = [
+        {q: "A plane is _______ (fast) than a car.", a: "faster"},
+        {q: "The sun is the _______ (bright) star.", a: "brightest"},
+        {q: "My cat is _______ (fat) than yours.", a: "fatter"},
+        {q: "This is the _______ (good) cake ever!", a: "best"},
+        {q: "Math is _______ (difficult) than Art.", a: "more difficult"},
+        {q: "A turtle is _______ (slow) than a rabbit.", a: "slower"},
+        {q: "The elephant is the _______ (big) animal.", a: "biggest"},
+        {q: "Today is _______ (sunny) than yesterday.", a: "sunnier"},
+        {q: "This movie is _______ (bad) than the last.", a: "worse"},
+        {q: "He is the _______ (tall) boy in class.", a: "tallest"},
+        {q: "Gold is _______ (heavy) than silver.", a: "heavier"},
+        {q: "That was the _______ (funny) joke!", a: "funniest"}
+    ];
+
+    var deck = [];
+    var score = 0;
+    var lives = 3;
+    var timer = 30;
+    var interval;
+    var current;
+
+    function begin() {
+        // Show game, hide menu
+        document.getElementById('menu').className = 'hidden';
+        document.getElementById('game').className = '';
+        
+        // Reset game
+        score = 0;
+        lives = 3;
+        timer = 30;
+        deck = data.slice().sort(function() { return 0.5 - Math.random() });
+        
+        update();
+        ask();
+        
+        // Timer
+        clearInterval(interval);
+        interval = setInterval(function() {
+            timer--;
+            document.getElementById('timer').innerText = timer;
+            if(timer <= 0) over("TIME IS UP!");
+        }, 1000);
+    }
+
+    function ask() {
+        if(deck.length === 0) {
+            over("YOU WON!");
+            return;
+        }
+        current = deck.pop();
+        document.getElementById('question').innerText = current.q;
+        document.getElementById('box').value = "";
+        document.getElementById('box').focus();
+    }
+
+    function update() {
+        document.getElementById('s').innerText = score;
+        document.getElementById('l').innerText = lives;
+    }
+
+    // Listen for Enter Key
+    document.getElementById('box').onkeyup = function(e) {
+        if(e.keyCode === 13) {
+            var user = document.getElementById('box').value.trim().toLowerCase();
+            if(user === current.a.toLowerCase()) {
+                score++;
+                update();
+                ask();
+            } else {
+                lives--;
+                update();
+                if(lives <= 0) over("GAME OVER!");
+            }
+        }
+    };
+
+    function over(msg) {
+        clearInterval(interval);
+        alert(msg + "\nFinal Score: " + score);
+        location.reload();
+    }
+</script>
+</body>
+</html>
